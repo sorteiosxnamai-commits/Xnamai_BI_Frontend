@@ -498,6 +498,68 @@
     grid-template-columns: 1fr;
   }
 }
+.erp-sheet-wrap {
+  overflow: auto;
+  max-height: calc(100vh - 220px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.erp-sheet {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 1680px;
+}
+.erp-sheet th,
+.erp-sheet td {
+  padding: 4px 6px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.erp-sheet thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-muted);
+  font-size: 10px;
+  text-align: center;
+}
+.erp-sheet thead tr:nth-child(2) th {
+  top: 28px;
+  font-weight: 700;
+  text-align: left;
+}
+.erp-sheet input[type="text"],
+.erp-sheet input[type="date"],
+.erp-sheet input:not([type]) {
+  width: 100%;
+  min-width: 72px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+.erp-sheet input:focus {
+  border-color: #1f6a4a;
+  background: var(--input-bg);
+  outline: none;
+}
+.erp-sheet .erp-sheet-wide input {
+  min-width: 160px;
+}
+.erp-sheet-status {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+  font-size: 11px;
+}
+.erp-sheet-status button {
+  align-self: flex-start;
+}
 .erp-link-button {
   margin-top: 10px;
   padding: 0;

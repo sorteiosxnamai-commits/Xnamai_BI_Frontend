@@ -29,6 +29,9 @@ const ProductDetailPage = lazyPage(() =>
 const ProductCreatePage = lazyPage(() =>
   import("./features/products/ProductForm").then((m) => ({ default: m.ProductCreatePage })),
 );
+const ReceiptSheetPage = lazyPage(() =>
+  import("./features/products/ReceiptSheetPage").then((m) => ({ default: m.ReceiptSheetPage })),
+);
 const OrdersPage = lazyPage(() =>
   import("./features/orders/OrdersPage").then((m) => ({ default: m.OrdersPage })),
 );
@@ -133,6 +136,7 @@ function Shell() {
             <Route path="/erp/clientes" element={<CustomersPage />} />
             <Route path="/erp/clientes/:id" element={<CustomerDetailPage />} />
             <Route path="/erp/produtos" element={<ProductsPage />} />
+            <Route path="/erp/recebimento" element={<ReceiptSheetPage />} />
             <Route path="/erp/categorias" element={<CategoriesPage />} />
             <Route path="/erp/produtos/novo" element={<ProductCreatePage />} />
             <Route path="/erp/produtos/:id" element={<ProductDetailPage />} />

@@ -19,7 +19,8 @@ export type IconName =
   | "edit"
   | "user"
   | "package"
-  | "folder";
+  | "folder"
+  | "sheet";
 
 const PATHS: Record<IconName, string> = {
   home: "M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10",
@@ -42,6 +43,7 @@ const PATHS: Record<IconName, string> = {
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0",
   package: "M3 7l9-4 9 4-9 4-9-4M3 7v10l9 4 9-4V7M12 11v10",
   folder: "M3 7h6l2 2h10v10H3z",
+  sheet: "M4 3h16v18H4zM4 8h16M4 13h16M4 18h16M9 3v18M14 3v18",
 };
 
 /** Ícones simples de traço único; decorativos (aria-hidden) porque sempre acompanham texto. */
