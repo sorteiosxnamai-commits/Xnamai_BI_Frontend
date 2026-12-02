@@ -2,11 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { z } from "zod";
+import heroImage from "./store-hero.webp";
 import "./store.css";
 
 const API_URL = (import.meta.env.VITE_BI_API_URL || "").replace(/\/$/, "");
 const LOGIN_URL = "https://xnamai.meuspedidos.com.br/entrar";
 const ACCESS_URL = "https://xnamai.meuspedidos.com.br/solicitar-acesso";
+const CATALOG_URL = "https://xnamai.meuspedidos.com.br/";
+const categories = [["Todos", ""], ["Fones", "fone"], ["Caixas de som", "caixa de som"], ["Cabos", "cabo"], ["Carregadores", "carregador"]];
 
 const catalogSchema = z.object({
   page: z.number(),
@@ -19,16 +22,17 @@ const catalogSchema = z.object({
   })),
   loginUrl: z.string().optional(),
   accessUrl: z.string().optional(),
+  catalogUrl: z.string().optional(),
   unavailable: z.boolean().optional(),
 });
 
 type Catalog = z.infer<typeof catalogSchema>;
 
-async function loadCatalog(query: string, page: number): Promise<Catalog> {
+async function loadCatalog(query: string, page: number, signal: AbortSignal): Promise<Catalog> {
   const params = new URLSearchParams();
   if (query) params.set("q", query);
   if (page > 1) params.set("page", String(page));
-  const response = await fetch(`${API_URL}/api/v1/store/catalog?${params.toString()}`);
+  const response = await fetch(`${API_URL}/api/v1/store/catalog?${params.toString()}`, { signal });
   if (!response.ok) throw new Error("Catálogo indisponível");
   return catalogSchema.parse(await response.json());
 }
@@ -39,7 +43,8 @@ export function StorePage() {
   const [page, setPage] = useState(1);
   const catalog = useQuery({
     queryKey: ["store-catalog", query, page],
-    queryFn: () => loadCatalog(query, page),
+    queryFn: ({ signal }) => loadCatalog(query, page, signal),
+    staleTime: 60_000,
   });
 
   useEffect(() => {
@@ -53,51 +58,69 @@ export function StorePage() {
   const items = catalog.data?.items ?? [];
   const loginUrl = catalog.data?.loginUrl || LOGIN_URL;
   const accessUrl = catalog.data?.accessUrl || ACCESS_URL;
+  const catalogUrl = catalog.data?.catalogUrl || CATALOG_URL;
+
+  function search(value: string) {
+    setDraft(value);
+    setQuery(value);
+    setPage(1);
+  }
+
+  function changePage(next: number) {
+    setPage(next);
+    document.getElementById("catalogo")?.scrollIntoView?.({ block: "start" });
+  }
 
   return (
-    <div className="store">
+    <div className="store" id="topo">
       <a className="store-skip" href="#catalogo">Ir para o catálogo</a>
+      <div className="store-announcement">Atacado para lojistas <span aria-hidden="true">·</span> Pedido mínimo de R$ 800</div>
       <header className="store-bar">
-        <a className="store-logo" href="#topo">xNaMai</a>
+        <div className="store-frame store-bar-inner">
+        <a className="store-logo" href="#topo">x<span>Na</span>Mai</a>
         <nav aria-label="Loja">
           <a href="#catalogo">Catálogo</a>
           <a href="#como-funciona">Como funciona</a>
-          <a href="#quem-somos">Quem somos</a>
-          <a href="#onde">Onde nos encontrar</a>
+          <a href="#onde">Nossa loja</a>
         </nav>
         <div className="store-access">
-          <a className="store-ghost" href={loginUrl}>Já tenho cadastro</a>
+          <a className="store-ghost" href={loginUrl}>Área do cliente</a>
           <a className="store-solid" href={accessUrl}>Solicitar acesso</a>
+        </div>
         </div>
       </header>
 
-      <main id="topo">
-        <section className="store-hero">
+      <main className="store-main">
+        <section className="store-hero store-frame">
+          <img className="store-hero-art" src={heroImage} alt="" fetchPriority="high" />
+          <div className="store-hero-copy">
           <p className="store-kicker">Distribuidora · Brás / SP</p>
           <h1>O futuro já está aqui</h1>
-          <p>
-            Eletrônicos e acessórios de celular no atacado. O catálogo desta página é o mesmo de
-            xnamai.meuspedidos.com.br. O preço aparece depois do acesso do cliente.
-          </p>
+          <p>Eletrônicos e acessórios no atacado para abastecer sua loja.</p>
           <div className="store-hero-actions">
             <a className="store-solid" href="#catalogo">Ver catálogo</a>
-            <a className="store-ghost" href={loginUrl}>Entrar</a>
+            <a className="store-ghost" href={loginUrl}>Entrar na minha conta</a>
+          </div>
           </div>
         </section>
 
-        <section id="catalogo" className="store-catalog" aria-label="Catálogo">
+        <section id="catalogo" className="store-catalog store-frame" aria-label="Catálogo">
           <div className="store-catalog-head">
-            <h2>Catálogo</h2>
+            <div>
+              <h2>Catálogo de produtos</h2>
+              <p>Entre na sua conta para consultar preços e fazer pedidos.</p>
+            </div>
             <form
               onSubmit={(event) => {
                 event.preventDefault();
-                setPage(1);
-                setQuery(draft.trim());
+                search(draft.trim());
               }}
             >
               <label>
                 <span className="store-sr">Buscar produto</span>
                 <input
+                  type="search"
+                  maxLength={80}
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
                   placeholder="Buscar no catálogo"
@@ -106,23 +129,35 @@ export function StorePage() {
               <button type="submit">Buscar</button>
             </form>
           </div>
-          {catalog.isLoading && <p className="store-note">Carregando o catálogo…</p>}
-          {catalog.isError && (
-            <p className="store-note" role="alert">
-              Não foi possível carregar o catálogo agora. O acesso do cliente continua em{" "}
-              <a href={loginUrl}>meuspedidos</a>.
-            </p>
+          <div className="store-categories" aria-label="Buscas rápidas">
+            {categories.map(([label, value]) => (
+              <button key={label} type="button" aria-pressed={query === value} onClick={() => search(value)}>{label}</button>
+            ))}
+          </div>
+          {catalog.isLoading && (
+            <div className="store-grid" role="status" aria-label="Carregando o catálogo">
+              {[0, 1, 2, 3].map((item) => <div key={item} className="store-skeleton" aria-hidden="true" />)}
+            </div>
           )}
-          {catalog.data?.unavailable && (
-            <p className="store-note" role="status">O catálogo público não respondeu. Tente de novo em instantes.</p>
+          {(catalog.isError || catalog.data?.unavailable) && (
+            <div className="store-note" role="status">
+              <p>O catálogo está temporariamente indisponível.</p>
+              <button type="button" onClick={() => void catalog.refetch()}>Tentar novamente</button>
+              <a href={catalogUrl}>Abrir Meus Pedidos</a>
+            </div>
           )}
           <ul className="store-grid">
             {items.map((item) => (
               <li key={item.id}>
                 <a href={loginUrl}>
-                  {item.image ? <img src={item.image} alt="" /> : <span className="store-photo">Sem foto</span>}
-                  <strong>{item.name}</strong>
-                  <small>{item.code ? `Cód. ${item.code}` : "Preço após o login"}</small>
+                  <div className="store-product-media">
+                    {item.image ? <img src={item.image} alt="" loading="lazy" decoding="async" /> : <span className="store-photo">Foto indisponível</span>}
+                  </div>
+                  <div className="store-product-copy">
+                    {item.code && <small>Cód. {item.code}</small>}
+                    <strong>{item.name}</strong>
+                    <span>Entrar para ver preço</span>
+                  </div>
                 </a>
               </li>
             ))}
@@ -130,38 +165,43 @@ export function StorePage() {
           {catalog.data && items.length === 0 && !catalog.data.unavailable && (
             <p className="store-note">Nenhum produto encontrado para essa busca.</p>
           )}
-          <div className="store-pager">
-            <button type="button" disabled={page === 1 || catalog.isFetching} onClick={() => setPage((current) => current - 1)}>
+          {(page > 1 || items.length >= 48) && <div className="store-pager" aria-label="Páginas do catálogo">
+            <button type="button" disabled={page === 1 || catalog.isFetching} onClick={() => changePage(page - 1)}>
               Anterior
             </button>
             <span>Página {page}</span>
-            <button type="button" disabled={catalog.isFetching || items.length < 48} onClick={() => setPage((current) => current + 1)}>
+            <button type="button" disabled={catalog.isFetching || items.length < 48 || page >= 30} onClick={() => changePage(page + 1)}>
               Próxima
             </button>
-          </div>
+          </div>}
         </section>
 
-        <section id="como-funciona" className="store-panel">
+        <section id="como-funciona" className="store-panel store-frame store-wholesale">
           <h2>Como funciona o atacado</h2>
-          <p>Pedido mínimo de R$ 800. Quem já é cliente entra no catálogo e faz o pedido. Quem ainda não tem acesso solicita o cadastro e o atendimento retorna o contato.</p>
+          <ol className="store-steps">
+            <li><strong>Solicite o cadastro</strong><p>Nossa equipe entra em contato para dar sequência ao atendimento.</p></li>
+            <li><strong>Monte seu pedido</strong><p>Entre para ver preços e escolha os produtos. Pedido mínimo de R$ 800.</p></li>
+            <li><strong>Combine a entrega</strong><p>Finalize o pedido e confirme a modalidade de entrega com a equipe.</p></li>
+          </ol>
           <div className="store-hero-actions">
             <a className="store-solid" href={accessUrl}>Solicitar acesso</a>
             <a className="store-ghost" href={loginUrl}>Já possuo cadastro</a>
           </div>
         </section>
 
+        <div className="store-frame store-about">
         <section id="quem-somos" className="store-panel">
           <h2>Quem somos</h2>
           <p>
             A xNaMai atua desde 2012 no Brás, em São Paulo, com eletrônicos e acessórios de celular
-            para o atacado. O atendimento é feito pela equipe, e o pedido do cliente cadastrado segue
-            no catálogo.
+            para o atacado.
           </p>
         </section>
 
         <section id="onde" className="store-panel">
           <h2>Onde nos encontrar</h2>
-          <p>Rua Hannemann, 415 — Loja térreo 112, 116 e 117. Brás/SP, CEP 03031-040.</p>
+          <address>Rua Hannemann, 415<br />Lojas 112, 116 e 117, térreo<br />Brás, São Paulo · CEP 03031-040</address>
+          <a href="https://www.google.com/maps/search/?api=1&query=Rua+Hannemann+415+Br%C3%A1s+S%C3%A3o+Paulo">Ver no mapa</a>
           <p>
             <a href="https://www.instagram.com/xnamai/">Instagram</a>
             {" · "}
@@ -170,9 +210,10 @@ export function StorePage() {
             <a href="https://www.youtube.com/@xnamaioficial/shorts">YouTube</a>
           </p>
         </section>
+        </div>
       </main>
-      <footer className="store-foot">
-        <span>xNaMai · atacado</span>
+      <footer className="store-foot store-frame">
+        <span>xNaMai Comércio de Tecnologias Ltda. · CNPJ 38.222.225/0001-65</span>
         <Link to="/inicio">Área interna</Link>
       </footer>
     </div>
