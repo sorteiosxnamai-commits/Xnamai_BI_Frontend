@@ -6,6 +6,7 @@ import { ErpApiError } from "../../api/errors";
 import { useErp } from "../../auth/context";
 import { CommandError, PageHeader } from "../../components/ui";
 import { formatMoney } from "../../format";
+import { AttendanceControls, DeliveryDetails } from "./DispatchDetails";
 import { attendanceSchema, clock, type Attendance, type PickLine, type ProductHistory, productHistorySchema } from "./pickingApi";
 
 type Draft = { location: string; quantity: string; note: string; confirm: boolean };
@@ -155,7 +156,6 @@ export function PickingPage({
                 </button>
               </div>
             )}
-            {!editor && <p className="erp-muted">Somente leitura. O pedido, as atividades e os anexos aparecem aqui; a edição fica com a separação e a conferência.</p>}
             {data.mercosNote && <p className="erp-muted">{data.mercosNote}</p>}
             <CommandError error={command.error} />
           </section>
@@ -260,12 +260,8 @@ export function PickingPage({
               </ul>
             </section>
           )}
-          <section className="erp-card" aria-label="Entrega">
-            <h3>Entrega</h3>
-            <p>Hora {clock(data.elapsedSeconds)}</p>
-            <p>Anexos: sem anexo neste atendimento.</p>
-            <p>Localização do celular: o Mercos não envia a posição do telefone.</p>
-          </section>
+          <AttendanceControls key={data.protocol} data={data} editor={editor} canShare={editor || can("orders:write")} />
+          <DeliveryDetails key={`delivery-${data.protocol}`} data={data} canDeliver={editor || can("shipping:write")} />
         </>
       )}
       {history && (

@@ -30,6 +30,7 @@ export function OrderBoardPage() {
     ["attendances", query],
     `/attendances${buildQuery({ q: query || undefined })}`,
     boardSchema,
+    { refetchInterval: 15_000 },
   );
   const create = useCommand<Record<string, unknown>, Attendance>(attendanceSchema);
   const mark = useCommand<Record<string, unknown>, Attendance>(attendanceSchema);
@@ -71,7 +72,7 @@ export function OrderBoardPage() {
     <>
       <PageHeader
         title="Quadro de status"
-        subtitle="Linhas de atendimento para a TV e para o estoque. O código de atendimento é o protocolo do QR code."
+        subtitle="Atendimentos em expedição, com atualização automática a cada 15 segundos."
       />
       {summary && (
         <section className="erp-kpis" aria-label="Metas do estoque">
@@ -99,7 +100,7 @@ export function OrderBoardPage() {
           </label>
           <label className="erp-field">
             <span>Protocolo Digisac</span>
-            <input value={protocol} onChange={(event) => setProtocol(event.target.value)} placeholder="Opcional. Vira o QR code" />
+            <input value={protocol} onChange={(event) => setProtocol(event.target.value)} placeholder="Opcional" />
           </label>
           <label className="erp-field erp-wide">
             <span>Pedidos</span>

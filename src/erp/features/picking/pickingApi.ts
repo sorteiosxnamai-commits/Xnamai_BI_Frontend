@@ -65,6 +65,14 @@ export const attendanceSchema = z.object({
     shortageValue: z.string().nullish(),
   }).optional(),
   mercosNote: z.string().optional(),
+  estimatedBoxes: z.number().nullish(),
+  estimatedMinutes: z.number().nullish(),
+  delivery: z.object({
+    latitude: z.number(),
+    longitude: z.number(),
+    capturedAt: z.string(),
+    recordedAt: z.string(),
+  }).nullish(),
 });
 
 export const boardSchema = z.object({

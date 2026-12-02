@@ -35,6 +35,21 @@ const attendance = {
   path: "/erp/pedidos/separacao/DIGI-9",
 };
 
+test("inclui um pedido em atendimento aberto pelo detalhamento", async () => {
+  let current = attendance;
+  mockFetch((call) => {
+    if (call.method === "POST" && call.url === "/attendances/DIGI-9/orders") {
+      expect(call.body).toEqual({ orderNumber: "101" });
+      current = { ...attendance, orders: [...attendance.orders, { position: 2, orderId: "11", number: "101", netTotal: "10.00" }] };
+    }
+    return { body: current };
+  });
+  renderErp(<PickingPage protocol="DIGI-9" />, { context: erpContext(["*"]) });
+  await userEvent.type(await screen.findByLabelText("Número do pedido"), "101");
+  await userEvent.click(screen.getByRole("button", { name: "Adicionar pedido" }));
+  expect(await screen.findByText(/2º #101/)).toBeInTheDocument();
+});
+
 test("abre um atendimento no quadro e mostra o protocolo", async () => {
   let opened = false;
   mockFetch((call) => {

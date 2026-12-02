@@ -15,7 +15,7 @@ import {
 export function KanbanPage() {
   const { can } = useErp();
   const editor = can("inventory:adjust");
-  const board = useErpQuery(["attendances", "kanban"], "/attendances", boardSchema);
+  const board = useErpQuery(["attendances", "kanban"], "/attendances", boardSchema, { refetchInterval: 15_000 });
   const move = useCommand<Record<string, unknown>, Attendance>(attendanceSchema);
   const invalidate = useInvalidateErp();
   const [over, setOver] = useState<KanbanColumnId | null>(null);

@@ -102,6 +102,11 @@
   display: grid;
   gap: 4px;
 }
+.erp-public-tracking {
+  max-width: 32rem;
+  margin: 10vh auto;
+  text-align: center;
+}
 .erp-sidebar .erp-fulfillment-nav {
   border-top: 1px solid var(--border);
   padding-top: 8px;
