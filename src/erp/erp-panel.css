@@ -77,6 +77,7 @@
   top: 0;
   align-self: start;
   height: 100vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -100,6 +101,17 @@
 .erp-sidebar nav {
   display: grid;
   gap: 4px;
+}
+.erp-sidebar .erp-fulfillment-nav {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.erp-fulfillment-nav h2 {
+  margin: 0;
+  padding: 4px 12px;
+  color: var(--text-subtle);
+  font-size: 12px;
+  font-weight: 600;
 }
 .erp-sidebar .erp-nav-link {
   display: flex;

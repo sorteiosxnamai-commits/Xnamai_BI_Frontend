@@ -8,17 +8,22 @@ import { useErp } from "../auth/context";
 import { periodLabel, periodSearch, presetPeriods, useScope } from "../scope";
 import { Icon, type IconName } from "./icons";
 
-type NavItem = { to: string; label: string; icon: IconName; permission?: string; end?: boolean };
+type NavItem = { to: string; label: string; icon: IconName; permission?: string; end?: boolean; fulfillment?: boolean };
+
+const FULFILLMENT_NAV: NavItem[] = [
+  { to: "/erp/pedidos/quadro", label: "Quadro de status", icon: "orders", fulfillment: true },
+  { to: "/erp/kanban", label: "Kanban", icon: "kanban", fulfillment: true, permission: "inventory:read" },
+  { to: "/erp/conferencia", label: "Conferência", icon: "check", fulfillment: true, permission: "inventory:read" },
+];
 
 /** Menu principal, na ordem do plano. Permissão ausente = visível a todo operador com acesso ao ERP. */
 export const MAIN_NAV: NavItem[] = [
   { to: "/erp/produtos", label: "Produtos", icon: "package" },
   { to: "/erp/recebimento", label: "Recebimento", icon: "sheet", permission: "products:write" },
-  { to: "/erp/conferencia", label: "Conferência", icon: "check", permission: "inventory:read" },
   { to: "/erp/categorias", label: "Categoria", icon: "folder" },
   { to: "/erp", label: "Visão Geral", icon: "home", end: true },
   { to: "/erp/pedidos", label: "Pedidos", icon: "orders" },
-  { to: "/erp/kanban", label: "Kanban", icon: "kanban", permission: "inventory:read" },
+  ...FULFILLMENT_NAV,
   { to: "/erp/notas-fiscais", label: "Nota Fiscal", icon: "invoice", permission: "invoices:read" },
   { to: "/erp/frete", label: "Frete", icon: "truck", permission: "shipping:read" },
   { to: "/erp/financeiro", label: "Financeiro", icon: "chart", permission: "finance:read" },
@@ -38,14 +43,12 @@ const SETTINGS_PREFIXES = [
   "/erp/externos",
 ];
 
-/** Menu de quem entra com o papel de estoque: início, pedidos, produtos, recebimento, conferência e perfil. */
+/** Menu de quem entra com o papel de estoque. */
 export const STOCK_NAV: NavItem[] = [
   { to: "/erp", label: "Início", icon: "home", end: true },
-  { to: "/erp/pedidos/quadro", label: "Pedidos", icon: "orders" },
-  { to: "/erp/kanban", label: "Kanban", icon: "kanban" },
+  ...FULFILLMENT_NAV.map((item) => ({ ...item, permission: undefined })),
   { to: "/erp/produtos", label: "Produtos", icon: "package" },
   { to: "/erp/recebimento", label: "Recebimento", icon: "sheet" },
-  { to: "/erp/conferencia", label: "Conferência", icon: "check" },
   { to: "/erp/conta", label: "Meu perfil", icon: "user" },
 ];
 
@@ -270,12 +273,16 @@ export function ErpShell({ children }: { children: ReactNode }) {
   const stockMenu = me.roles.includes("estoque") && !me.roles.includes("erp_admin");
   const source = stockMenu ? STOCK_NAV : MAIN_NAV;
   const items = source.filter((item) => !item.permission || can(item.permission));
+  const fulfillmentItems = items.filter((item) => item.fulfillment);
   const keepPeriod = periodSearch(params);
 
   function isActive(item: NavItem): boolean {
+    const inFulfillment = location.pathname.startsWith("/erp/pedidos/quadro") ||
+      location.pathname.startsWith("/erp/pedidos/separacao");
     if (item.to === "/erp/pedidos/quadro") {
-      return location.pathname.startsWith("/erp/pedidos/quadro") || location.pathname.startsWith("/erp/pedidos/separacao");
+      return inFulfillment;
     }
+    if (item.to === "/erp/pedidos" && inFulfillment) return false;
     if (item.end) return location.pathname === item.to;
     if (item.to === "/erp/configuracoes") {
       return (
@@ -294,6 +301,22 @@ export function ErpShell({ children }: { children: ReactNode }) {
     }
   }
 
+  function renderNavLink(item: NavItem) {
+    const active = isActive(item);
+    return (
+      <Link
+        key={item.to}
+        to={{ pathname: item.to, search: item.to === "/erp/configuracoes" ? "" : keepPeriod }}
+        className={`erp-nav-link${active ? " active" : ""}`}
+        onClick={() => setNavOpen(false)}
+        aria-current={active ? "page" : undefined}
+      >
+        <Icon name={item.icon} />
+        {item.label}
+      </Link>
+    );
+  }
+
   return (
     <div className={`erp-shell${navOpen ? " erp-nav-open" : ""}`}>
       <a className="erp-skip" href="#erp-content">
@@ -305,19 +328,14 @@ export function ErpShell({ children }: { children: ReactNode }) {
           <span>ERP · operação</span>
         </div>
         <nav aria-label="Navegação principal">
-          {items.map((item) => (
-            <Link
-              key={item.to}
-              to={{ pathname: item.to, search: item.to === "/erp/configuracoes" ? "" : keepPeriod }}
-              className={`erp-nav-link${isActive(item) ? " active" : ""}`}
-              onClick={() => setNavOpen(false)}
-              aria-current={isActive(item) ? "page" : undefined}
-            >
-              <Icon name={item.icon} />
-              {item.label}
-            </Link>
-          ))}
+          {items.filter((item) => !item.fulfillment).map(renderNavLink)}
         </nav>
+        {fulfillmentItems.length > 0 && (
+          <nav className="erp-fulfillment-nav" aria-labelledby="erp-fulfillment-nav-label">
+            <h2 id="erp-fulfillment-nav-label">Expedição de pedidos</h2>
+            {fulfillmentItems.map(renderNavLink)}
+          </nav>
+        )}
         <AppearanceSelect />
         <p className="erp-sidebar-foot">Uso interno — cliente não acessa este painel.</p>
       </aside>

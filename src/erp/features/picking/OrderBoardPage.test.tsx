@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Route, Routes } from "react-router-dom";
-import { STOCK_NAV } from "../../components/ErpShell";
+import { MAIN_NAV, STOCK_NAV } from "../../components/ErpShell";
 import { erpContext, mockFetch, renderErp } from "../../test/utils";
 import { OrderBoardPage } from "./OrderBoardPage";
 import { PickingPage } from "./PickingPage";
@@ -18,9 +18,9 @@ const emptyBoard = {
   items: [],
 };
 
-test("o papel de estoque usa o menu do vídeo", () => {
-  expect(STOCK_NAV.map((item) => item.label)).toEqual([
-    "Início", "Pedidos", "Kanban", "Produtos", "Recebimento", "Conferência", "Meu perfil",
+test.each([MAIN_NAV, STOCK_NAV].map((menu) => ({ menu })))("destaca a expedição no menu %#", ({ menu }) => {
+  expect(menu.filter((item) => item.fulfillment).map((item) => item.label)).toEqual([
+    "Quadro de status", "Kanban", "Conferência",
   ]);
 });
 

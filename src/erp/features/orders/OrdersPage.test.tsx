@@ -249,16 +249,18 @@ test("menu na ordem do plano, permissões e Configurações como destino das tel
   expect(nav.getAllByRole("link").map((link) => link.textContent)).toEqual([
     "Produtos",
     "Recebimento",
-    "Conferência",
     "Categoria",
     "Visão Geral",
     "Pedidos",
-    "Kanban",
     "Nota Fiscal",
     "Frete",
     "Financeiro",
     "Reembolsos",
     "Configurações",
+  ]);
+  const fulfillment = within(screen.getByRole("navigation", { name: "Expedição de pedidos" }));
+  expect(fulfillment.getAllByRole("link").map((link) => link.textContent)).toEqual([
+    "Quadro de status", "Kanban", "Conferência",
   ]);
   // /erp/integracoes pertence a Configurações: o item fica ativo
   expect(nav.getByRole("link", { name: "Configurações" })).toHaveAttribute("aria-current", "page");
