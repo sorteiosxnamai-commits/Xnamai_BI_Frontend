@@ -20,6 +20,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const path = window.location.pathname;
     const publicRoute =
       path === "/" ||
+      path === "/inicio" ||
       path === "/home" ||
       path.startsWith("/crm") ||
       path.startsWith("/analise-varejo");

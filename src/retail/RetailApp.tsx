@@ -18,7 +18,7 @@ export function RetailApp() {
             <i>?</i>
             Top 100
           </NavLink>
-          <NavLink to="/">
+          <NavLink to="/inicio">
             <i>&lt;</i>
             Inicio
           </NavLink>

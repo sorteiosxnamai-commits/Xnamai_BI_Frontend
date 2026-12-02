@@ -23,7 +23,7 @@ export function CrmApp() {
             <i>◎</i>
             Dashboard
           </NavLink>
-          <NavLink to="/">
+          <NavLink to="/inicio">
             <i>&lt;</i>
             Inicio
           </NavLink>

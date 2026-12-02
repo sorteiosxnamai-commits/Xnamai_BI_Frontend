@@ -139,7 +139,7 @@ export function ErpGuard({ children }: { children: ReactNode }) {
           kind="unavailable"
           title="Módulo ERP desativado"
           message="O ERP está desligado neste ambiente (ERP_ENABLED). Peça a um administrador para habilitá-lo."
-          action={<Link to="/">Voltar ao início</Link>}
+          action={<Link to="/inicio">Voltar ao início</Link>}
         />
       );
     }

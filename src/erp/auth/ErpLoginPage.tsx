@@ -79,7 +79,7 @@ export function ErpLoginPage({
         <button type="button" className="erp-link-button" onClick={onUseBiLogin}>
           Sou administrador: entrar com o login do BI
         </button>
-        <Link className="login-back" to="/">
+        <Link className="login-back" to="/inicio">
           Voltar ao início
         </Link>
         <AppearanceSelect />

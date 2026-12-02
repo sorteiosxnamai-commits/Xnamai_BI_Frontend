@@ -18,6 +18,7 @@ import { ErpEntry } from "../erp/ErpEntry";
 import { useAnalyticsFilters } from "../hooks/useAnalyticsFilters";
 import { DataQualityPage } from "../pages/DataQualityPage";
 import { HomeGate } from "../pages/HomeGate";
+import { StorePage } from "../store/StorePage";
 import { LoginPage } from "../pages/LoginPage";
 import { RetailApp } from "../retail/RetailApp";
 import { AppearanceSelect } from "../theme/AppearanceSelect";
@@ -99,7 +100,10 @@ function QualityRoute() {
 
 export function App() {
   const location = useLocation();
-  if (location.pathname === "/" || location.pathname === "/home") {
+  if (location.pathname === "/") {
+    return <StorePage />;
+  }
+  if (location.pathname === "/inicio" || location.pathname === "/home") {
     return <HomeGate />;
   }
   if (location.pathname.startsWith("/crm")) {
@@ -195,7 +199,7 @@ function BiApp() {
             <span>
               {user.username} · {user.role}
             </span>
-            <Link to="/">Início</Link>
+            <Link to="/inicio">Início</Link>
             <button type="button" onClick={() => void signOut()}>
               Sair
             </button>

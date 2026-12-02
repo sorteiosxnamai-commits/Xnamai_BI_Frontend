@@ -18,7 +18,7 @@ const PublicTrackingPage = lazyPage(() =>
 export function ErpEntry() {
   const { pathname } = useLocation();
   const tracking = matchPath("/erp/acompanhar", pathname);
-  if (!erpEnabled()) return <Navigate to="/" replace />;
+  if (!erpEnabled()) return <Navigate to="/inicio" replace />;
   return (
     <ErpErrorBoundary>
       <Suspense fallback={<StatePanel kind="loading" />}>

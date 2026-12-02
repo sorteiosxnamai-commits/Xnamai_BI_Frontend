@@ -82,9 +82,17 @@ test("/erpfoo NÃO é rota do ERP: segue para o BI sem acionar o guard do ERP", 
   expect(erpRefreshCalls()).toBe(0);
 });
 
-test("o portal continua em / com a flag ligada", async () => {
+test("a raiz é a loja e o portal de ambientes fica em /inicio", async () => {
   vi.stubEnv("VITE_ERP_ENABLED", "true");
   renderAt("/");
+  expect(await screen.findByRole("heading", { name: "O futuro já está aqui" })).toBeInTheDocument();
+  expect(screen.queryByText("Escolha o ambiente")).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Área interna" })).toHaveAttribute("href", "/inicio");
+});
+
+test("o portal de ambientes fica em /inicio", async () => {
+  vi.stubEnv("VITE_ERP_ENABLED", "true");
+  renderAt("/inicio");
   expect(await screen.findByRole("link", { name: "Entrar no ERP" })).toHaveAttribute("href", "/erp");
   expect(screen.getByRole("link", { name: "Entrar no BI" })).toHaveAttribute("href", "/overview");
 });

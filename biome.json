@@ -9,6 +9,7 @@
 			"src/erp/**",
 			"src/hooks/**",
 			"src/pages/**",
+			"src/store/**",
 			"src/test/**",
 			"src/types/**",
 			"src/index.tsx"

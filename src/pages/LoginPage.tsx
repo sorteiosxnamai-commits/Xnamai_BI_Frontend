@@ -54,7 +54,7 @@ export function LoginPage() {
         <button type="submit" disabled={submitting}>
           {submitting ? "Entrando…" : "Entrar"}
         </button>
-        <Link className="login-back" to="/">
+        <Link className="login-back" to="/inicio">
           Voltar ao início
         </Link>
         <AppearanceSelect />

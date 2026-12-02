@@ -252,7 +252,7 @@ function UserMenu() {
           <Link role="menuitem" to="/erp/conta" onClick={() => setOpen(false)}>
             Minha conta
           </Link>
-          <Link role="menuitem" to="/" onClick={() => setOpen(false)}>
+          <Link role="menuitem" to="/inicio" onClick={() => setOpen(false)}>
             Voltar ao início do portal
           </Link>
           <button type="button" role="menuitem" onClick={() => void signOut()}>

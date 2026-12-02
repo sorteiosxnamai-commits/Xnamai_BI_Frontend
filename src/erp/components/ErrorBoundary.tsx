@@ -22,7 +22,7 @@ export class ErpErrorBoundary extends Component<{ children: ReactNode }, { error
           title="Esta tela do ERP falhou"
           message={this.state.error.message}
           onRetry={() => this.setState({ error: null })}
-          action={<Link to="/">Voltar ao início</Link>}
+          action={<Link to="/inicio">Voltar ao início</Link>}
         />
       );
     }
