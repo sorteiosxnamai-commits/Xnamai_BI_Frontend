@@ -6,7 +6,7 @@ import { ErpApiError } from "../../api/errors";
 import { useErp } from "../../auth/context";
 import { CommandError, PageHeader } from "../../components/ui";
 import { PickingPage } from "./PickingPage";
-import { attendanceSchema, boardSchema, MARK_LABEL, type Attendance } from "./pickingApi";
+import { attendanceSchema, boardSchema, KANBAN_COLUMNS, kanbanColumn, MARK_LABEL, type Attendance } from "./pickingApi";
 
 const STAGES = ["nf", "sep", "conf", "prep", "ship", "delivered"] as const;
 
@@ -146,7 +146,7 @@ export function OrderBoardPage() {
                     <div key={order.orderId}>{order.position}º #{order.number}</div>
                   ))}
                 </td>
-                <td>{row.status === "picking" ? "Separação" : row.status === "conferring" ? "Conferência" : row.status === "done" ? "Concluído" : "Aberto"}</td>
+                <td>{KANBAN_COLUMNS.find((column) => column.id === kanbanColumn(row))?.label}</td>
                 {STAGES.slice(0, 3).map((stage) => (
                   <td key={stage}>
                     <button

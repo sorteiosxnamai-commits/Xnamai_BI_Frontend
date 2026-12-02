@@ -605,3 +605,47 @@
   text-decoration: underline;
   cursor: pointer;
 }
+.erp-kanban {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  align-items: flex-start;
+  padding-bottom: 8px;
+}
+.erp-kanban-col {
+  flex: 0 0 240px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-height: 280px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.erp-kanban-col.is-over {
+  outline: 2px solid #3f46c8;
+}
+.erp-kanban-col header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.erp-kanban-col h2 {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-heading);
+}
+.erp-kanban-card {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  font-size: 12px;
+}
+.erp-kanban-card .erp-field {
+  margin-top: 6px;
+}

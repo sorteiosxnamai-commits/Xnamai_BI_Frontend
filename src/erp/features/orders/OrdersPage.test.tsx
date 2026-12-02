@@ -253,6 +253,7 @@ test("menu na ordem do plano, permissões e Configurações como destino das tel
     "Categoria",
     "Visão Geral",
     "Pedidos",
+    "Kanban",
     "Nota Fiscal",
     "Frete",
     "Financeiro",

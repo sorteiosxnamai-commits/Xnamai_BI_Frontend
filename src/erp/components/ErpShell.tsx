@@ -18,6 +18,7 @@ export const MAIN_NAV: NavItem[] = [
   { to: "/erp/categorias", label: "Categoria", icon: "folder" },
   { to: "/erp", label: "Visão Geral", icon: "home", end: true },
   { to: "/erp/pedidos", label: "Pedidos", icon: "orders" },
+  { to: "/erp/kanban", label: "Kanban", icon: "kanban", permission: "inventory:read" },
   { to: "/erp/notas-fiscais", label: "Nota Fiscal", icon: "invoice", permission: "invoices:read" },
   { to: "/erp/frete", label: "Frete", icon: "truck", permission: "shipping:read" },
   { to: "/erp/financeiro", label: "Financeiro", icon: "chart", permission: "finance:read" },
@@ -41,6 +42,7 @@ const SETTINGS_PREFIXES = [
 export const STOCK_NAV: NavItem[] = [
   { to: "/erp", label: "Início", icon: "home", end: true },
   { to: "/erp/pedidos/quadro", label: "Pedidos", icon: "orders" },
+  { to: "/erp/kanban", label: "Kanban", icon: "kanban" },
   { to: "/erp/produtos", label: "Produtos", icon: "package" },
   { to: "/erp/recebimento", label: "Recebimento", icon: "sheet" },
   { to: "/erp/conferencia", label: "Conferência", icon: "check" },

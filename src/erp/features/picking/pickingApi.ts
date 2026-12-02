@@ -90,6 +90,28 @@ export const MARK_LABEL: Record<keyof Attendance["marks"], string> = {
   delivered: "Entregue",
 };
 
+export const KANBAN_COLUMNS = [
+  { id: "open", label: "Aberto" },
+  { id: "picking", label: "Separação" },
+  { id: "conferring", label: "Conferência" },
+  { id: "prep", label: "Prep logístico" },
+  { id: "ship", label: "Saiu/entrega" },
+  { id: "delivered", label: "Entregue" },
+] as const;
+
+export type KanbanColumnId = (typeof KANBAN_COLUMNS)[number]["id"];
+
+/** A coluna é a etapa em que o atendimento está agora. */
+export function kanbanColumn(row: Pick<Attendance, "status" | "marks">): KanbanColumnId {
+  if (row.marks.delivered === "ok") return "delivered";
+  if (row.marks.ship === "ok") return "ship";
+  if (row.marks.prep === "ok") return "prep";
+  if (row.status === "conferring") return "conferring";
+  if (row.status === "picking") return "picking";
+  if (row.status === "done") return "conferring";
+  return "open";
+}
+
 export function clock(total: number): string {
   const seconds = Math.max(0, Math.floor(total));
   const minutes = Math.floor(seconds / 60);

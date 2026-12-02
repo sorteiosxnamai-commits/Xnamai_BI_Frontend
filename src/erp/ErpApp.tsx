@@ -41,6 +41,9 @@ const PickingPage = lazyPage(() =>
 const ConferencePage = lazyPage(() =>
   import("./features/picking/ConferencePage").then((m) => ({ default: m.ConferencePage })),
 );
+const KanbanPage = lazyPage(() =>
+  import("./features/picking/KanbanPage").then((m) => ({ default: m.KanbanPage })),
+);
 const OrdersPage = lazyPage(() =>
   import("./features/orders/OrdersPage").then((m) => ({ default: m.OrdersPage })),
 );
@@ -133,6 +136,7 @@ function Shell() {
             <Route path="/erp" element={<OverviewPage />} />
             <Route path="/erp/pedidos" element={<OrdersPage />} />
             <Route path="/erp/pedidos/quadro" element={<OrderBoardPage />} />
+            <Route path="/erp/kanban" element={<KanbanPage />} />
             <Route path="/erp/pedidos/separacao/:protocol" element={<PickingPage />} />
             <Route path="/erp/conferencia" element={<ConferencePage />} />
             <Route path="/erp/pedidos/novo" element={<OrderCreatePage />} />

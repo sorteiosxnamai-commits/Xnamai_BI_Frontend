@@ -20,7 +20,7 @@ const emptyBoard = {
 
 test("o papel de estoque usa o menu do vídeo", () => {
   expect(STOCK_NAV.map((item) => item.label)).toEqual([
-    "Início", "Pedidos", "Produtos", "Recebimento", "Conferência", "Meu perfil",
+    "Início", "Pedidos", "Kanban", "Produtos", "Recebimento", "Conferência", "Meu perfil",
   ]);
 });
 
