@@ -82,40 +82,51 @@
 .store .store-solid:hover, .store-catalog form button:hover { background: #4328ae; }
 .store .store-ghost:hover, .store button:hover:not(:disabled) { border-color: #a998ed; }
 .store button:disabled { opacity: .45; cursor: default; }
-.store-hero {
+.store-campaigns { margin-top: 24px; }
+.store-campaign-visual {
   position: relative;
-  isolation: isolate;
-  display: grid;
-  align-items: center;
-  min-height: clamp(400px, 35vw, 520px);
-  margin-top: 24px;
   overflow: hidden;
   border-radius: 24px;
-  background: #100f2a;
-  color: #fff;
+  background: #091329;
 }
-.store-hero-art, .store-hero::after { position: absolute; inset: 0; width: 100%; height: 100%; }
-.store-hero-art { object-fit: cover; object-position: center; z-index: -2; }
-.store-hero::after {
-  content: "";
-  z-index: -1;
-  background: linear-gradient(90deg, #0d0d24 0%, #0d0d24eb 27%, #0d0d2436 56%, transparent 78%);
+.store-campaign-visual a, .store-campaign-visual img { display: block; width: 100%; }
+.store-campaign-visual a:focus-visible { outline-offset: -5px; }
+.store-campaign-visual img { height: auto; }
+.store .store-campaign-visual button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  background: #111931e8;
+  border-color: #ffffff94;
+  color: white;
+  font-size: 1.75rem;
 }
-.store-hero-copy { padding: clamp(30px, 5vw, 76px); }
-.store-hero .store-kicker { margin: 0 0 14px; color: #cab7ff; text-transform: uppercase; letter-spacing: .13em; font-size: .8125rem; font-weight: 750; }
+.store-campaign-prev { left: 12px; }
+.store-campaign-next { right: 12px; }
+.store-campaign-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+.store .store-campaign-tabs button[aria-pressed="true"] { background: #ece5ff; color: #4725a8; border-color: #d8caff; }
+.store-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-block: clamp(22px, 3vw, 36px) 0;
+}
+.store-hero .store-kicker { margin: 0 0 8px; color: var(--primary); text-transform: uppercase; letter-spacing: .13em; font-size: .8125rem; font-weight: 750; }
 .store .store-hero h1 {
-  max-width: 11ch;
   margin: 0;
-  color: #fff;
-  font-size: clamp(3.05rem, 6.4vw, 6rem);
-  letter-spacing: -.074em;
-  line-height: .98;
+  color: var(--ink);
+  font-size: clamp(1.9rem, 4vw, 3.5rem);
+  letter-spacing: -.06em;
+  line-height: 1.05;
   font-weight: 800;
 }
-.store-hero-copy > p:not(.store-kicker) { color: #e0daf2; max-width: 33ch; margin: 21px 0 26px; font-size: clamp(1rem, 1.6vw, 1.2rem); }
-.store-hero .store-solid { background: #eee6ff; border-color: #eee6ff; color: #2e145c; }
-.store-hero .store-solid:hover { background: #fff; }
-.store-hero .store-ghost { background: #1b1739; border-color: #796b9a; color: #fff; }
+.store-hero-copy > p:not(.store-kicker) { color: var(--muted); margin: 8px 0 0; }
 .store-catalog { padding-block: 48px 56px; }
 .store section[id] { scroll-margin-top: 90px; }
 .store-catalog-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
@@ -176,11 +187,11 @@
   .store-logo { font-size: 1.65rem; }
   .store .store-access { gap: 5px; margin-left: auto; }
   .store .store-access a { padding-inline: 8px; min-height: 40px; font-size: .8125rem; }
-  .store-hero { min-height: 465px; margin-top: 12px; border-radius: 16px; align-items: end; }
-  .store-hero-art { height: 65%; object-position: 74% 48%; }
-  .store-hero::after { background: linear-gradient(180deg, transparent 10%, #100f2a29 30%, #100f2af5 60%, #100f2a 75%); }
-  .store-hero-copy { padding: 20px; }
-  .store-hero-copy > p:not(.store-kicker) { margin: 12px 0 16px; }
+  .store .store-bar nav { flex-wrap: wrap; column-gap: 12px; }
+  .store-campaigns { margin-top: 12px; }
+  .store-campaign-visual { border-radius: 12px; }
+  .store .store-campaign-visual button { display: none; }
+  .store .store-campaign-tabs button { padding: 6px 8px; font-size: .8125rem; }
   .store-catalog { padding-block: 32px 40px; }
   .store-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .store-product-copy { padding: 10px; }

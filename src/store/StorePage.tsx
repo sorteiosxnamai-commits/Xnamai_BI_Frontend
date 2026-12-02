@@ -2,13 +2,21 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { z } from "zod";
-import heroImage from "./store-hero.webp";
+import clubArt from "./campaigns/club.webp";
+import catalogArt from "./campaigns/catalogo.webp";
+import channelsArt from "./campaigns/canais.webp";
 import "./store.css";
 
 const API_URL = (import.meta.env.VITE_BI_API_URL || "").replace(/\/$/, "");
 const LOGIN_URL = "https://xnamai.meuspedidos.com.br/entrar";
 const ACCESS_URL = "https://xnamai.meuspedidos.com.br/solicitar-acesso";
 const CATALOG_URL = "https://xnamai.meuspedidos.com.br/";
+const CLUB_URL = "https://www.clubxnamai.com.br/";
+const campaigns = [
+  { image: clubArt, title: "Club xNaMai", linkText: "Conhecer o Club xNaMai", href: CLUB_URL },
+  { image: catalogArt, title: "Eletrônicos e acessórios", linkText: "Explorar o catálogo", href: "#catalogo" },
+  { image: channelsArt, title: "Canais xNaMai", linkText: "Ver canais de atendimento", href: "https://linktr.ee/distribuidoraxnamai" },
+];
 const categories = [["Todos", ""], ["Fones", "fone"], ["Caixas de som", "caixa de som"], ["Cabos", "cabo"], ["Carregadores", "carregador"]];
 
 const catalogSchema = z.object({
@@ -27,6 +35,39 @@ const catalogSchema = z.object({
 });
 
 type Catalog = z.infer<typeof catalogSchema>;
+
+function StoreCampaigns() {
+  const [active, setActive] = useState(0);
+  const campaign = campaigns[active];
+
+  function move(offset: number) {
+    setActive((current) => (current + offset + campaigns.length) % campaigns.length);
+  }
+
+  return (
+    <section className="store-campaigns store-frame" aria-label="Campanhas xNaMai">
+      <div className="store-campaign-visual">
+        <a href={campaign.href} aria-label={campaign.linkText}>
+          <img src={campaign.image} alt={campaign.title} width={1600} height={700} fetchPriority={active === 0 ? "high" : "auto"} />
+        </a>
+        <button type="button" className="store-campaign-prev" aria-label="Campanha anterior" onClick={() => move(-1)}>
+          <span aria-hidden="true">‹</span>
+        </button>
+        <button type="button" className="store-campaign-next" aria-label="Próxima campanha" onClick={() => move(1)}>
+          <span aria-hidden="true">›</span>
+        </button>
+      </div>
+      <div className="store-campaign-tabs" aria-label="Escolher campanha">
+        {campaigns.map((item, index) => (
+          <button key={item.title} type="button" aria-pressed={index === active} onClick={() => setActive(index)}>
+            {item.title}
+          </button>
+        ))}
+      </div>
+      <span className="store-sr" aria-live="polite">{campaign.title}</span>
+    </section>
+  );
+}
 
 async function loadCatalog(query: string, page: number, signal: AbortSignal): Promise<Catalog> {
   const params = new URLSearchParams();
@@ -81,6 +122,7 @@ export function StorePage() {
         <nav aria-label="Loja">
           <a href="#catalogo">Catálogo</a>
           <a href="#como-funciona">Como funciona</a>
+          <a href={CLUB_URL}>Club xNaMai</a>
           <a href="#onde">Nossa loja</a>
         </nav>
         <div className="store-access">
@@ -91,16 +133,16 @@ export function StorePage() {
       </header>
 
       <main className="store-main">
+        <StoreCampaigns />
         <section className="store-hero store-frame">
-          <img className="store-hero-art" src={heroImage} alt="" fetchPriority="high" />
           <div className="store-hero-copy">
           <p className="store-kicker">Distribuidora · Brás / SP</p>
           <h1>O futuro já está aqui</h1>
           <p>Eletrônicos e acessórios no atacado para abastecer sua loja.</p>
+          </div>
           <div className="store-hero-actions">
             <a className="store-solid" href="#catalogo">Ver catálogo</a>
             <a className="store-ghost" href={loginUrl}>Entrar na minha conta</a>
-          </div>
           </div>
         </section>
 
@@ -214,6 +256,7 @@ export function StorePage() {
       </main>
       <footer className="store-foot store-frame">
         <span>xNaMai Comércio de Tecnologias Ltda. · CNPJ 38.222.225/0001-65</span>
+        <a href={CLUB_URL}>Club xNaMai</a>
         <Link to="/inicio">Área interna</Link>
       </footer>
     </div>

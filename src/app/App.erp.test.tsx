@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { AuthProvider } from "../auth/AuthProvider";
@@ -88,6 +88,9 @@ test("a raiz é a loja e o portal de ambientes fica em /inicio", async () => {
   expect(await screen.findByRole("heading", { name: "O futuro já está aqui" })).toBeInTheDocument();
   expect(screen.queryByText("Escolha o ambiente")).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Área interna" })).toHaveAttribute("href", "/inicio");
+  expect(screen.getByRole("link", { name: "Conhecer o Club xNaMai" })).toHaveAttribute("href", "https://www.clubxnamai.com.br/");
+  fireEvent.click(screen.getByRole("button", { name: "Próxima campanha" }));
+  expect(screen.getByRole("link", { name: "Explorar o catálogo" })).toHaveAttribute("href", "#catalogo");
 });
 
 test("o portal de ambientes fica em /inicio", async () => {
