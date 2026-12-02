@@ -32,6 +32,15 @@ const ProductCreatePage = lazyPage(() =>
 const ReceiptSheetPage = lazyPage(() =>
   import("./features/products/ReceiptSheetPage").then((m) => ({ default: m.ReceiptSheetPage })),
 );
+const OrderBoardPage = lazyPage(() =>
+  import("./features/picking/OrderBoardPage").then((m) => ({ default: m.OrderBoardPage })),
+);
+const PickingPage = lazyPage(() =>
+  import("./features/picking/PickingPage").then((m) => ({ default: m.PickingPage })),
+);
+const ConferencePage = lazyPage(() =>
+  import("./features/picking/ConferencePage").then((m) => ({ default: m.ConferencePage })),
+);
 const OrdersPage = lazyPage(() =>
   import("./features/orders/OrdersPage").then((m) => ({ default: m.OrdersPage })),
 );
@@ -123,6 +132,9 @@ function Shell() {
           <Routes>
             <Route path="/erp" element={<OverviewPage />} />
             <Route path="/erp/pedidos" element={<OrdersPage />} />
+            <Route path="/erp/pedidos/quadro" element={<OrderBoardPage />} />
+            <Route path="/erp/pedidos/separacao/:protocol" element={<PickingPage />} />
+            <Route path="/erp/conferencia" element={<ConferencePage />} />
             <Route path="/erp/pedidos/novo" element={<OrderCreatePage />} />
             <Route path="/erp/pedidos/:id" element={<OrderDetailPage />} />
             <Route path="/erp/notas-fiscais" element={<InvoiceListPage />} />

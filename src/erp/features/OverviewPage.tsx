@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { buildQuery } from "../api/client";
 import { useErpQuery } from "../api/hooks";
 import { operationalSummarySchema, overviewSchema } from "../api/schemas";
+import { useErp } from "../auth/context";
+import { boardSchema } from "./picking/pickingApi";
 import { StatePanel } from "../components/StatePanel";
 import { PeriodDataNotice } from "../components/PeriodDataNotice";
 import { PageHeader, PhaseBadge } from "../components/ui";
@@ -18,6 +20,22 @@ const OPERATION_LABELS: [string, string][] = [
   ["failed", "Falharam"],
   ["succeeded", "Aceitas"],
 ];
+
+function StockGoals() {
+  const { me } = useErp();
+  const stock = me.roles.includes("estoque") && !me.roles.includes("erp_admin");
+  const board = useErpQuery(["attendances", "home"], "/attendances", boardSchema, { enabled: stock });
+  if (!stock || !board.data) return null;
+  const summary = board.data.summary;
+  return (
+    <section className="erp-kpis" aria-label="Metas do estoque">
+      <div className="erp-kpi"><span className="erp-kpi-title">Abertos</span><strong>{summary.open}</strong></div>
+      <div className="erp-kpi"><span className="erp-kpi-title">Em separação</span><strong>{summary.picking}</strong></div>
+      <div className="erp-kpi"><span className="erp-kpi-title">Em conferência</span><strong>{summary.conferring}</strong></div>
+      <Link className="erp-btn" to="/erp/pedidos/quadro">Abrir quadro de pedidos</Link>
+    </section>
+  );
+}
 
 /**
  * Visão operacional: dado indisponível nunca vira zero. Os números abaixo são
@@ -116,6 +134,7 @@ export function OverviewPage() {
         subtitle="Pedidos no período, estado do espelho Mercos, das operações de escrita e das pendências que pedem decisão."
       />
       <OrdersSummary />
+      <StockGoals />
       <div className="erp-card">
         <p className="erp-muted">
           Fonte: {data.source} · gerado em {formatInstant(data.generatedAt)} ·{" "}

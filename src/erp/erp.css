@@ -560,6 +560,41 @@
 .erp-sheet-status button {
   align-self: flex-start;
 }
+.erp-mark {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  cursor: pointer;
+  font-weight: 700;
+}
+.erp-mark-ok { color: var(--success-text, #1f6a4a); }
+.erp-mark-error { color: var(--negative, #9b2c2c); }
+.erp-pick-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.erp-pick-clock {
+  display: block;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.erp-pick-bar {
+  flex: 1;
+  min-width: 160px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--bg-muted);
+  overflow: hidden;
+}
+.erp-pick-bar span {
+  display: block;
+  height: 100%;
+  background: #1f6a4a;
+}
 .erp-link-button {
   margin-top: 10px;
   padding: 0;

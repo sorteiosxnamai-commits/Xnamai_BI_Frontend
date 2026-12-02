@@ -248,6 +248,8 @@ test("menu na ordem do plano, permissões e Configurações como destino das tel
   const nav = within(screen.getByRole("navigation", { name: "Navegação principal" }));
   expect(nav.getAllByRole("link").map((link) => link.textContent)).toEqual([
     "Produtos",
+    "Recebimento",
+    "Conferência",
     "Categoria",
     "Visão Geral",
     "Pedidos",

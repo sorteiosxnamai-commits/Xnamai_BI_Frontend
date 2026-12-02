@@ -14,6 +14,7 @@ type NavItem = { to: string; label: string; icon: IconName; permission?: string;
 export const MAIN_NAV: NavItem[] = [
   { to: "/erp/produtos", label: "Produtos", icon: "package" },
   { to: "/erp/recebimento", label: "Recebimento", icon: "sheet", permission: "products:write" },
+  { to: "/erp/conferencia", label: "Conferência", icon: "check", permission: "inventory:read" },
   { to: "/erp/categorias", label: "Categoria", icon: "folder" },
   { to: "/erp", label: "Visão Geral", icon: "home", end: true },
   { to: "/erp/pedidos", label: "Pedidos", icon: "orders" },
@@ -34,6 +35,16 @@ const SETTINGS_PREFIXES = [
   "/erp/compras",
   "/erp/estoque",
   "/erp/externos",
+];
+
+/** Menu de quem entra com o papel de estoque: início, pedidos, produtos, recebimento, conferência e perfil. */
+export const STOCK_NAV: NavItem[] = [
+  { to: "/erp", label: "Início", icon: "home", end: true },
+  { to: "/erp/pedidos/quadro", label: "Pedidos", icon: "orders" },
+  { to: "/erp/produtos", label: "Produtos", icon: "package" },
+  { to: "/erp/recebimento", label: "Recebimento", icon: "sheet" },
+  { to: "/erp/conferencia", label: "Conferência", icon: "check" },
+  { to: "/erp/conta", label: "Meu perfil", icon: "user" },
 ];
 
 const BANNER_KEY = "erp-internal-banner-dismissed";
@@ -249,15 +260,20 @@ function UserMenu() {
 }
 
 export function ErpShell({ children }: { children: ReactNode }) {
-  const { can } = useErp();
+  const { can, me } = useErp();
   const location = useLocation();
   const { params } = useScope();
   const [navOpen, setNavOpen] = useState(false);
   const [banner, setBanner] = useState(() => !bannerDismissed());
-  const items = MAIN_NAV.filter((item) => !item.permission || can(item.permission));
+  const stockMenu = me.roles.includes("estoque") && !me.roles.includes("erp_admin");
+  const source = stockMenu ? STOCK_NAV : MAIN_NAV;
+  const items = source.filter((item) => !item.permission || can(item.permission));
   const keepPeriod = periodSearch(params);
 
   function isActive(item: NavItem): boolean {
+    if (item.to === "/erp/pedidos/quadro") {
+      return location.pathname.startsWith("/erp/pedidos/quadro") || location.pathname.startsWith("/erp/pedidos/separacao");
+    }
     if (item.end) return location.pathname === item.to;
     if (item.to === "/erp/configuracoes") {
       return (

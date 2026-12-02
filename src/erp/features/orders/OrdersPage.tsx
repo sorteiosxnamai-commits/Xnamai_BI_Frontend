@@ -287,6 +287,7 @@ export function OrdersPage() {
               <Icon name="invoice" /> Montar nota fiscal
             </button>
           )}
+          <Link className="erp-btn" to="/erp/pedidos/quadro">Quadro de status</Link>
           <button type="button" className="erp-btn" onClick={() => setPicker("update")}>
             <Icon name="edit" /> Atualizar pedido
           </button>
