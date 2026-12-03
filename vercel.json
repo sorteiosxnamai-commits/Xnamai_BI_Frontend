@@ -1,11 +1,39 @@
 {
+  "images": {
+    "sizes": [320, 640],
+    "qualities": [70],
+    "formats": ["image/webp"],
+    "minimumCacheTTL": 86400,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "arquivos.mercos.com",
+        "port": "",
+        "pathname": "^/media/imagem_produto/301998/[^/]+$",
+        "search": ""
+      }
+    ]
+  },
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/api/v1/store/catalog",
+      "destination": "https://xnamai-bi-backend.onrender.com/api/v1/store/catalog"
+    },
+    {
+      "source": "/((?!api/|_vercel/).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
+    {
+      "source": "/api/v1/store/catalog",
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "1"
+        }
+      ]
+    },
     {
       "source": "/",
       "headers": [

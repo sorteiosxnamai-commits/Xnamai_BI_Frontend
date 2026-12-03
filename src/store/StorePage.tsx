@@ -8,6 +8,9 @@ import channelsArt from "./campaigns/canais.webp";
 import "./store.css";
 
 const API_URL = (import.meta.env.VITE_BI_API_URL || "").replace(/\/$/, "");
+const USE_STORE_CDN = import.meta.env.PROD && (
+  !API_URL || API_URL === "https://xnamai-bi-backend.onrender.com"
+);
 const LOGIN_URL = "https://xnamai.meuspedidos.com.br/entrar";
 const ACCESS_URL = "https://xnamai.meuspedidos.com.br/solicitar-acesso";
 const CATALOG_URL = "https://xnamai.meuspedidos.com.br/";
@@ -32,6 +35,7 @@ const catalogSchema = z.object({
   accessUrl: z.string().optional(),
   catalogUrl: z.string().optional(),
   unavailable: z.boolean().optional(),
+  hasMore: z.boolean().optional(),
 });
 
 type Catalog = z.infer<typeof catalogSchema>;
@@ -73,9 +77,33 @@ async function loadCatalog(query: string, page: number, signal: AbortSignal): Pr
   const params = new URLSearchParams();
   if (query) params.set("q", query);
   if (page > 1) params.set("page", String(page));
-  const response = await fetch(`${API_URL}/api/v1/store/catalog?${params.toString()}`, { signal });
+  const endpoint = USE_STORE_CDN ? "/api/v1/store/catalog" : `${API_URL}/api/v1/store/catalog`;
+  const response = await fetch(params.size ? `${endpoint}?${params}` : endpoint, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
+  });
   if (!response.ok) throw new Error("Catálogo indisponível");
   return catalogSchema.parse(await response.json());
+}
+
+function ProductPhoto({ image, priority }: { image: string; priority: boolean }) {
+  const [fallback, setFallback] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const optimize = USE_STORE_CDN && !fallback
+    && /^https:\/\/arquivos\.mercos\.com\/media\/imagem_produto\/301998\/[^?#]+$/.test(image);
+  const thumbnail = (width: number) => `/_vercel/image?url=${encodeURIComponent(image)}&w=${width}&q=70`;
+
+  if (failed) return <span className="store-photo">Foto indisponível</span>;
+  return (
+    <img
+      src={optimize ? thumbnail(320) : image}
+      srcSet={optimize ? `${thumbnail(320)} 1x, ${thumbnail(640)} 2x` : undefined}
+      alt=""
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : "auto"}
+      decoding="async"
+      onError={() => optimize ? setFallback(true) : setFailed(true)}
+    />
+  );
 }
 
 export function StorePage() {
@@ -86,6 +114,7 @@ export function StorePage() {
     queryKey: ["store-catalog", query, page],
     queryFn: ({ signal }) => loadCatalog(query, page, signal),
     staleTime: 60_000,
+    retry: false,
   });
 
   useEffect(() => {
@@ -97,6 +126,7 @@ export function StorePage() {
   }, []);
 
   const items = catalog.data?.items ?? [];
+  const hasMore = catalog.data?.hasMore ?? (items.length >= 48 && page < 30);
   const loginUrl = catalog.data?.loginUrl || LOGIN_URL;
   const accessUrl = catalog.data?.accessUrl || ACCESS_URL;
   const catalogUrl = catalog.data?.catalogUrl || CATALOG_URL;
@@ -189,11 +219,13 @@ export function StorePage() {
             </div>
           )}
           <ul className="store-grid">
-            {items.map((item) => (
+            {items.map((item, index) => (
               <li key={item.id}>
                 <a href={loginUrl}>
                   <div className="store-product-media">
-                    {item.image ? <img src={item.image} alt="" loading="lazy" decoding="async" /> : <span className="store-photo">Foto indisponível</span>}
+                    {item.image
+                      ? <ProductPhoto key={item.image} image={item.image} priority={index < 4} />
+                      : <span className="store-photo">Foto indisponível</span>}
                   </div>
                   <div className="store-product-copy">
                     {item.code && <small>Cód. {item.code}</small>}
@@ -207,12 +239,12 @@ export function StorePage() {
           {catalog.data && items.length === 0 && !catalog.data.unavailable && (
             <p className="store-note">Nenhum produto encontrado para essa busca.</p>
           )}
-          {(page > 1 || items.length >= 48) && <div className="store-pager" aria-label="Páginas do catálogo">
+          {(page > 1 || hasMore) && <div className="store-pager" aria-label="Páginas do catálogo">
             <button type="button" disabled={page === 1 || catalog.isFetching} onClick={() => changePage(page - 1)}>
               Anterior
             </button>
             <span>Página {page}</span>
-            <button type="button" disabled={catalog.isFetching || items.length < 48 || page >= 30} onClick={() => changePage(page + 1)}>
+            <button type="button" disabled={catalog.isFetching || !hasMore} onClick={() => changePage(page + 1)}>
               Próxima
             </button>
           </div>}

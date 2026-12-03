@@ -12,7 +12,6 @@ import { api } from "../api";
 import { useAuth } from "../auth/AuthProvider";
 import { GlobalFilterBar } from "../components/filters/GlobalFilterBar";
 import { QueryState } from "../components/feedback/QueryState";
-import { CrmApp } from "../crm/CrmApp";
 import { isErpPath } from "../erp/config";
 import { ErpEntry } from "../erp/ErpEntry";
 import { useAnalyticsFilters } from "../hooks/useAnalyticsFilters";
@@ -20,9 +19,11 @@ import { DataQualityPage } from "../pages/DataQualityPage";
 import { HomeGate } from "../pages/HomeGate";
 import { StorePage } from "../store/StorePage";
 import { LoginPage } from "../pages/LoginPage";
-import { RetailApp } from "../retail/RetailApp";
 import { AppearanceSelect } from "../theme/AppearanceSelect";
 import { lazyPage } from "./lazyPage";
+
+const CrmApp = lazyPage(() => import("../crm/CrmApp").then((module) => ({ default: module.CrmApp })));
+const RetailApp = lazyPage(() => import("../retail/RetailApp").then((module) => ({ default: module.RetailApp })));
 
 const LegacyDashboard = lazyPage(() =>
   import("../main").then((module) => ({ default: module.LegacyDashboard }))
@@ -107,10 +108,18 @@ export function App() {
     return <HomeGate />;
   }
   if (location.pathname.startsWith("/crm")) {
-    return <CrmApp />;
+    return (
+      <Suspense fallback={<QueryState loading error={null} />}>
+        <CrmApp />
+      </Suspense>
+    );
   }
   if (location.pathname.startsWith("/analise-varejo")) {
-    return <RetailApp />;
+    return (
+      <Suspense fallback={<QueryState loading error={null} />}>
+        <RetailApp />
+      </Suspense>
+    );
   }
   // ERP: /erp e /erp/..., com limite de segmento (nunca /erpfoo).
   if (isErpPath(location.pathname)) {
