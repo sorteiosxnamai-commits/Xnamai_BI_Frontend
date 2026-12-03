@@ -20,11 +20,24 @@
       "destination": "https://xnamai-bi-backend.onrender.com/api/v1/store/catalog"
     },
     {
+      "source": "/api/v1/store/photos/:path*",
+      "destination": "https://xnamai-bi-backend.onrender.com/api/v1/store/photos/:path*"
+    },
+    {
       "source": "/((?!api/|_vercel/).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
+    {
+      "source": "/api/v1/store/photos/:path*",
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "1"
+        }
+      ]
+    },
     {
       "source": "/api/v1/store/catalog",
       "headers": [

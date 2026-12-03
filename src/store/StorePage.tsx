@@ -29,6 +29,7 @@ const catalogSchema = z.object({
     name: z.string(),
     code: z.string().nullable(),
     image: z.string().nullable(),
+    thumbnail: z.string().nullable().optional(),
     unit: z.string().nullable(),
   })),
   loginUrl: z.string().optional(),
@@ -36,6 +37,7 @@ const catalogSchema = z.object({
   catalogUrl: z.string().optional(),
   unavailable: z.boolean().optional(),
   hasMore: z.boolean().optional(),
+  totalPages: z.number().int().nonnegative().nullable().optional(),
 });
 
 type Catalog = z.infer<typeof catalogSchema>;
@@ -85,23 +87,33 @@ async function loadCatalog(query: string, page: number, signal: AbortSignal): Pr
   return catalogSchema.parse(await response.json());
 }
 
-function ProductPhoto({ image, priority }: { image: string; priority: boolean }) {
-  const [fallback, setFallback] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const optimize = USE_STORE_CDN && !fallback
-    && /^https:\/\/arquivos\.mercos\.com\/media\/imagem_produto\/301998\/[^?#]+$/.test(image);
-  const thumbnail = (width: number) => `/_vercel/image?url=${encodeURIComponent(image)}&w=${width}&q=70`;
-
-  if (failed) return <span className="store-photo">Foto indisponível</span>;
+function ProductPhoto({ image, thumbnail, priority }: {
+  image: string | null;
+  thumbnail?: string | null;
+  priority: boolean;
+}) {
+  const [attempt, setAttempt] = useState(0);
+  const sources: { src: string; srcSet?: string }[] = [];
+  if (thumbnail) sources.push({ src: `${USE_STORE_CDN ? "" : API_URL}${thumbnail}` });
+  if (image) {
+    if (!thumbnail && USE_STORE_CDN
+      && /^https:\/\/arquivos\.mercos\.com\/media\/imagem_produto\/301998\/[^?#]+$/.test(image)) {
+      const optimize = (width: number) => `/_vercel/image?url=${encodeURIComponent(image)}&w=${width}&q=70`;
+      sources.push({ src: optimize(320), srcSet: `${optimize(320)} 1x, ${optimize(640)} 2x` });
+    }
+    sources.push({ src: image });
+  }
+  const source = sources[attempt];
+  if (!source) return <span className="store-photo">Foto indisponível</span>;
   return (
     <img
-      src={optimize ? thumbnail(320) : image}
-      srcSet={optimize ? `${thumbnail(320)} 1x, ${thumbnail(640)} 2x` : undefined}
+      src={source.src}
+      srcSet={source.srcSet}
       alt=""
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
       decoding="async"
-      onError={() => optimize ? setFallback(true) : setFailed(true)}
+      onError={() => setAttempt(attempt + 1)}
     />
   );
 }
@@ -126,6 +138,8 @@ export function StorePage() {
   }, []);
 
   const items = catalog.data?.items ?? [];
+  const currentPage = catalog.data?.page ?? page;
+  const totalPages = catalog.data?.totalPages;
   const hasMore = catalog.data?.hasMore ?? (items.length >= 48 && page < 30);
   const loginUrl = catalog.data?.loginUrl || LOGIN_URL;
   const accessUrl = catalog.data?.accessUrl || ACCESS_URL;
@@ -223,9 +237,12 @@ export function StorePage() {
               <li key={item.id}>
                 <a href={loginUrl}>
                   <div className="store-product-media">
-                    {item.image
-                      ? <ProductPhoto key={item.image} image={item.image} priority={index < 4} />
-                      : <span className="store-photo">Foto indisponível</span>}
+                    <ProductPhoto
+                      key={JSON.stringify([item.thumbnail, item.image])}
+                      image={item.image}
+                      thumbnail={item.thumbnail}
+                      priority={index < 4}
+                    />
                   </div>
                   <div className="store-product-copy">
                     {item.code && <small>Cód. {item.code}</small>}
@@ -239,12 +256,12 @@ export function StorePage() {
           {catalog.data && items.length === 0 && !catalog.data.unavailable && (
             <p className="store-note">Nenhum produto encontrado para essa busca.</p>
           )}
-          {(page > 1 || hasMore) && <div className="store-pager" aria-label="Páginas do catálogo">
-            <button type="button" disabled={page === 1 || catalog.isFetching} onClick={() => changePage(page - 1)}>
+          {(currentPage > 1 || hasMore || totalPages === 1) && <div className="store-pager" aria-label="Páginas do catálogo">
+            <button type="button" disabled={currentPage === 1 || catalog.isFetching} onClick={() => changePage(currentPage - 1)}>
               Anterior
             </button>
-            <span>Página {page}</span>
-            <button type="button" disabled={catalog.isFetching || !hasMore} onClick={() => changePage(page + 1)}>
+            <span>Página {currentPage}{totalPages ? ` de ${totalPages}` : ""}</span>
+            <button type="button" disabled={catalog.isFetching || !hasMore} onClick={() => changePage(currentPage + 1)}>
               Próxima
             </button>
           </div>}
