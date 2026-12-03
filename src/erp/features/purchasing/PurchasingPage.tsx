@@ -135,7 +135,7 @@ function PurchaseForm({ onDone }: { onDone: () => void }) {
         <strong>Itens *</strong>
         {items.map((item) => (
           <div key={item.key}>
-            <div className="erp-items-row" style={{ gridTemplateColumns: "1fr 2fr 100px 120px auto" }}>
+            <div className="erp-items-row erp-items-row-purchase">
               <label className="erp-field"><span>ID do produto (opcional)</span><input value={item.productId} onChange={(e) => patch(item.key, { productId: e.target.value })} /></label>
               <label className="erp-field"><span>Descrição</span><input value={item.description} onChange={(e) => patch(item.key, { description: e.target.value })} /></label>
               <label className="erp-field"><span>Qtde</span><input inputMode="decimal" value={item.quantity} onChange={(e) => patch(item.key, { quantity: e.target.value })} /></label>

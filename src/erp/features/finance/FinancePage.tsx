@@ -641,7 +641,7 @@ export function FinancePage() {
           </ul>
         </details>
       )}
-      <section aria-label="Acompanhamento de pedidos e pagamentos">
+      <section className="erp-finance-orders" aria-label="Acompanhamento de pedidos e pagamentos">
         <h2 className="erp-section-title">Acompanhamento de pedidos e pagamentos</h2>
         <div className="erp-filterbar">
           <label className="erp-select-field">

@@ -52,7 +52,7 @@
 .erp-grid {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
 }
 .erp-metric {
   padding: 14px;
@@ -127,7 +127,7 @@
 .erp-form {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
 }
 .erp-form .erp-wide {
   grid-column: 1 / -1;
@@ -218,6 +218,7 @@
 }
 .erp-pager {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
@@ -358,7 +359,7 @@
 .erp-split {
   display: grid;
   gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 .erp-muted {
   color: var(--text-muted);
@@ -389,6 +390,9 @@
   grid-template-columns: minmax(180px, 2fr) 110px 130px auto;
   align-items: end;
 }
+.erp-items-row-purchase {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 100px 120px auto;
+}
 .erp-suggestions {
   display: grid;
   gap: 4px;
@@ -411,12 +415,12 @@
   }
   .erp-items-row,
   .erp-diff {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .erp-product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 12px;
   margin: 0;
   padding: 0;
@@ -613,7 +617,9 @@
   padding-bottom: 8px;
 }
 .erp-kanban-col {
-  flex: 0 0 240px;
+  flex: 1 0 min(100%, 240px);
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: grid;
   gap: 8px;
   align-content: start;
